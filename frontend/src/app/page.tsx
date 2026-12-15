@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import dynamic from 'next/dynamic';
+import { api } from '@/lib/api';
 import CityComparison from '@/components/dashboard/CityComparison';
 import ThermalMortalityPanel from '@/components/dashboard/ThermalMortalityPanel';
 import ForecastPanel from '@/components/dashboard/ForecastPanel';
@@ -31,9 +32,9 @@ export default function Home() {
     setAnalysis(null);
     try {
       const [a, h, i] = await Promise.all([
-        fetch(`https://nabhasense-backend.onrender.com/heat/analysis/${city.toLowerCase()}`).then(r => r.json()),
-        fetch(`https://nabhasense-backend.onrender.com/heat/hotspots/${city.toLowerCase()}`).then(r => r.json()),
-        fetch(`https://nabhasense-backend.onrender.com/heat/interventions/${city.toLowerCase()}`).then(r => r.json()),
+        api.getHeatData(city.toLowerCase()),
+        api.getHotspots(city.toLowerCase()),
+        api.getCoolingInterventions(city.toLowerCase()),
       ]);
       setAnalysis(a);
       setHotspots(h.hotspots || []);

@@ -40,7 +40,7 @@ def _compute_thermal_with_utci(city, temp_c, rh_pct, wind_speed_ms, shortwave_wm
 
 
 @router.get("/analysis/{city}")
-async def get_heat_analysis(city: str):
+def get_heat_analysis(city: str):
     real_data = get_real_city_data(city)
 
     ml_input = {
@@ -101,7 +101,7 @@ async def get_heat_analysis(city: str):
 
 
 @router.get("/thermal/{city}")
-async def get_thermal_analysis(city: str):
+def get_thermal_analysis(city: str):
     """WBGT + Heat Index + UTCI breakdown for a city, standalone."""
     real_data = get_real_city_data(city)
     thermal = _compute_thermal_with_utci(
@@ -120,7 +120,7 @@ async def get_thermal_analysis(city: str):
 
 
 @router.get("/mortality/{city}")
-async def get_mortality_risk(city: str):
+def get_mortality_risk(city: str):
     """
     Mortality Risk Index (ML) + HSRI (Hazard x VI x EI, research-grounded)
     at city and ward level.
@@ -203,7 +203,7 @@ async def get_mortality_risk(city: str):
 
 
 @router.get("/forecast/{city}")
-async def get_heat_forecast(city: str, days: int = 5, include_wards: bool = True):
+def get_heat_forecast(city: str, days: int = 5, include_wards: bool = True):
     """
     3-5 day heat-mortality forecast (PS26083 core requirement).
 
@@ -284,7 +284,7 @@ async def get_heat_forecast(city: str, days: int = 5, include_wards: bool = True
 
 
 @router.get("/action-plan/{city}")
-async def get_action_plan(city: str):
+def get_action_plan(city: str):
     """
     Automated Heat Action Plan advisory (PS26083 requirement #7): cooling
     center activation, outdoor-work-hour advisory, and power-grid alert,
@@ -322,13 +322,13 @@ async def get_action_plan(city: str):
 
 
 @router.get("/alert/preview/{city}")
-async def preview_alert(city: str, channel: str = "sms"):
+def preview_alert(city: str, channel: str = "sms"):
     """
     Preview the exact SMS/WhatsApp message that would go out for a city's
     current conditions, plus whether it should auto-trigger (any alert
     level above 'Watch').
     """
-    plan = await get_action_plan(city)
+    plan = get_action_plan(city)
     message = build_alert_message(plan, channel)
     should_trigger = plan["overallAlertLevel"] != "Watch"
 
@@ -342,7 +342,7 @@ async def preview_alert(city: str, channel: str = "sms"):
 
 
 @router.post("/alert/send")
-async def send_city_alert(data: dict):
+def send_city_alert(data: dict):
     """
     Send (or, without Twilio credentials configured, simulate) an SMS/
     WhatsApp alert for a city's current Heat Action Plan. Body:
@@ -355,13 +355,13 @@ async def send_city_alert(data: dict):
     if not to_number:
         return {"status": "failed", "error": "toNumber is required"}
 
-    plan = await get_action_plan(city)
+    plan = get_action_plan(city)
     result = send_alert(plan, to_number, channel)
     return result
 
 
 @router.post("/action-plan/simulate")
-async def simulate_action_plan(data: dict):
+def simulate_action_plan(data: dict):
     """
     Test a mitigation scenario against the Heat Action Plan: apply the same
     cooling-intervention physics as /heat/simulate, then re-run the WBGT ->
@@ -411,22 +411,22 @@ async def simulate_action_plan(data: dict):
 
 
 @router.get("/hotspots/{city}")
-async def get_hotspots(city: str):
+def get_hotspots(city: str):
     return predictor.get_hotspots(city)
 
 
 @router.get("/interventions/{city}")
-async def get_interventions(city: str):
+def get_interventions(city: str):
     return predictor.get_cooling_interventions(city)
 
 
 @router.post("/predict")
-async def predict_heat_risk(data: dict):
+def predict_heat_risk(data: dict):
     return predictor.predict(data)
 
 
 @router.get("/realdata/{city}")
-async def get_real_data(city: str):
+def get_real_data(city: str):
     return get_real_city_data(city)
 
 
@@ -475,7 +475,7 @@ def _build_comparison_entry(city: str) -> dict:
 
 
 @router.get("/compare")
-async def compare_cities(cities: str = "mumbai,delhi,bangalore"):
+def compare_cities(cities: str = "mumbai,delhi,bangalore"):
     """
     Multi-city comparison — includes WBGT, UTCI, Mortality Risk Index and
     HSRI alongside LST/NDVI/NDBI/SUHII, so cities compare on actual human
@@ -493,7 +493,7 @@ async def compare_cities(cities: str = "mumbai,delhi,bangalore"):
 
 
 @router.post("/simulate")
-async def simulate_cooling(data: dict):
+def simulate_cooling(data: dict):
     city = data.get("city", "mumbai")
     base_lst = data.get("baseLST", 38.0)
 

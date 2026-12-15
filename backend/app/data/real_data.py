@@ -1,5 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
+
 import requests
-import pandas as pd
 import numpy as np
 import time
 from datetime import datetime, timedelta
@@ -263,22 +264,22 @@ def get_real_city_data(city: str) -> dict:
     """Main function — get complete real data for a city"""
     city_lower = city.lower()
     city_info = CITIES.get(city_lower, CITIES["mumbai"])
-    
-    # Fetch real weather
-    weather = fetch_real_weather(city_info["lat"], city_info["lng"])
-    
-    # Fetch historical LST
-    historical = fetch_historical_lst(city_info["lat"], city_info["lng"])
+
+    lat = city_info["lat"]
+    lng = city_info["lng"]
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        weather_future = executor.submit(fetch_real_weather, lat, lng)
+        historical_future = executor.submit(fetch_historical_lst, lat, lng)
+        rural_weather_future = executor.submit(fetch_real_weather, lat + 0.3, lng + 0.3)
+
+        weather = weather_future.result()
+        historical = historical_future.result()
+        rural_weather = rural_weather_future.result()
     
     # Physics-based derived metrics
     ndvi = calculate_ndvi_estimate(weather["cloud_cover"], weather["temperature"])
     ndbi = calculate_ndbi_estimate(weather["temperature"], weather["humidity"])
-    
-    # Rural reference (approx 0.3 degree offset from city center)
-    rural_weather = fetch_real_weather(
-        city_info["lat"] + 0.3, 
-        city_info["lng"] + 0.3
-    )
+
     suhii = calculate_suhii(
         weather["apparent_temp"], 
         rural_weather["apparent_temp"]
