@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.routers import heat
 
 app = FastAPI(
-    title="NabhaSense API",
+    title="NabhaSense API";
     description="Urban Heat Mitigation AI/ML System",
     version="1.0.0"
 )
